@@ -1,0 +1,85 @@
+---
+title: "Analysis Results"
+output:
+  html_document: default
+  word_document: default
+params:
+  data_table: NA
+  num_desc_table: NA
+  cat_desc_table: NA
+  analysis_results: NA
+  scatter_plots: NA
+  heatmap: NA
+  bar_charts: NA
+  box_plots: NA
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(ggplot2)
+library(gridExtra)
+library(RColorBrewer)
+```
+
+## Descriptives
+### Numerical Variables
+```{r}
+knitr::kable(params$num_desc_table, caption = "Numerical Variables")
+```
+
+### Categorical Variables
+```{r}
+knitr::kable(params$cat_desc_table, caption = "Categorical Variables")
+```
+
+## Graphs
+### Scatter Plots
+```{r, results='asis'}
+for (combo in combn(params$scatter_plots, 2, simplify = FALSE)) {
+  print(ggplot(params$data_table, aes_string(x = combo[1], y = combo[2])) +
+    geom_point(color = brewer.pal(8, "Dark2")[1], size = 3) + # Use the same color palette as the app
+    theme_minimal() +
+    labs(title = paste("Scatter Plot:", combo[1], "vs", combo[2]), x = combo[1], y = combo[2]))
+}
+```
+
+### Heatmap
+```{r}
+cor_matrix <- cor(params$data_table[, params$heatmap], use = "complete.obs")
+ggcorrplot(cor_matrix, lab = TRUE, title = "Correlation Heatmap", type = "full", colors = c("#6D9EC1", "white", "#E46726")) # Use the same color palette as the app
+```
+
+### Bar Charts
+```{r, results='asis'}
+for (cat_var in params$bar_charts[[1]]) {
+  for (num_var in params$bar_charts[[2]]) {
+    print(ggplot(params$data_table, aes_string(x = cat_var, y = num_var, fill = cat_var)) +
+      stat_summary(fun = "mean", geom = "bar", position = "dodge", width = 0.6) +
+      scale_fill_brewer(palette = "Set2") + # Use the same color palette as the app
+      theme_minimal() +
+      labs(title = paste("Bar Chart:", cat_var, "vs", num_var), x = cat_var, y = paste("Mean of", num_var)))
+  }
+}
+```
+
+### Boxplots
+```{r, results='asis'}
+for (cat_var in params$box_plots[[1]]) {
+  for (num_var in params$box_plots[[2]]) {
+    print(ggplot(params$data_table, aes_string(x = cat_var, y = num_var, fill = cat_var)) +
+      geom_boxplot() +
+      scale_fill_brewer(palette = "Set3") + # Use the same color palette as the app
+      theme_minimal() +
+      labs(title = paste("Boxplot:", cat_var, "vs", num_var), x = cat_var, y = num_var))
+  }
+}
+```
+
+## Analysis Output
+```{r}
+for (name in names(params$analysis_results)) {
+  cat("###", name, "\n")
+  cat(paste(params$analysis_results[[name]], collapse = "\n"))
+  cat("\n\n")
+}
+```
