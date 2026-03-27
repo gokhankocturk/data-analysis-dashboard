@@ -1,0 +1,13 @@
+name: Analyze_Dashboard
+title: Analyze_Dashboard
+username: gokhankocturk
+account: gokhankocturk
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16700673
+bundleId: 11616798
+url: https://gokhankocturk.shinyapps.io/Analyze_Dashboard/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: DSS_EGITIM5.xlsx|YEA_MIKROVERI_SETI_2022.xlsx|aa.xlsx
